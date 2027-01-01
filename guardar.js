@@ -1,6 +1,6 @@
 // Guarda o jogo inteiro no aparelho e o entrega dali, com ou sem rede. servir.mjs preenche as duas linhas abaixo:
 // a versao muda com qualquer arquivo de web/, e e ela que faz o navegador buscar tudo de novo.
-const VERSAO = "86adfb86299d9074";
+const VERSAO = "d2a8bb26e8eed5b5";
 const ARQUIVOS = ["./", "cena.wgsl", "comum.wgsl", "estilo.css", "folego.js", "index.html", "medir.js", "menu.js", "modelos.bin", "pintar.js", "principal.js", "quarteirao.wasm", "semrede.js", "som.js", "telas.wgsl", "texturas.wgsl", "toque.js"];
 const PREFIXO = "quarteirao-";
 

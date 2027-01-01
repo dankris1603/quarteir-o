@@ -439,7 +439,9 @@ fn iluminar(s: Saida, geometrica: vec3f, ao: f32) -> Luz {
   if (nl > 0.0 || m.jeito == FOLHA) {
     let luz = u.sol_cor.rgb * sombra(s.mundo, geometrica);
     let f = fresnel(f0, max(dot(v, normalize(v + l)), 0.0));
-    direta = ((1.0 - f) * difusa / PI * q.cavidade + brilho(n, v, l, a2, f0)) * luz * nl;
+    direta = (1.0 - f) * difusa / PI * q.cavidade * luz * nl;
+    // no leve, parede e chao asperos ficam sem o brilho do sol, que mal se ve neles
+    if (!LEVE || q.rugosidade < 0.5) { direta += brilho(n, v, l, a2, f0) * luz * nl; }
     if (!LEVE && q.verniz > 0.0) { direta += brilho(n, v, l, 0.00015 + torta, vec3f(0.04)) * luz * nl; }
     // folha contra a luz: o sol atravessa e sai mais verde
     if (m.jeito == FOLHA) { direta += difusa * vec3f(0.95, 1.15, 0.35) / PI * luz * (0.55 * max(-dot(n, l), 0.0) + 0.12); }
@@ -454,14 +456,18 @@ fn iluminar(s: Saida, geometrica: vec3f, ao: f32) -> Luz {
   let geral = mix(u.chao.rgb, u.ceu.rgb * 1.4, smoothstep(-0.3, 0.9, reflexo.y) * vao.y);
   var refletida = geral;
   var nitida = vec3f(0.0);
-  if (lisa > 0.0 || q.verniz > 0.0) {
+  // no leve so as janelas dos predios refletem a rua; carros e o resto ficam com a luz geral do ceu
+  if (LEVE) {
+    nitida = geral;
+    if (m.jeito == VIDRACA) { nitida = cidade(s.mundo, reflexo); }
+  } else if (lisa > 0.0 || q.verniz > 0.0) {
     nitida = cidade(s.mundo + geometrica * 0.6, reflexo);
     refletida = mix(geral, nitida, lisa);
   }
   let borda = f0 + (max(vec3f(1.0 - q.rugosidade), f0) - f0) * pow(1.0 - nv, 5.0);
   let espelho = clamp(pow(nv + tapado, 1.0 + 3.0 * (1.0 - q.rugosidade)) - 1.0 + tapado, 0.0, 1.0);
   var cor = direta + difusa * ambiente * tapado + refletida * borda * espelho + q.luz;
-  if (q.verniz > 0.0) {
+  if (!LEVE && q.verniz > 0.0) {
     let f = 0.04 + 0.96 * pow(1.0 - nv, 5.0);
     cor = mix(cor, nitida * espelho, f);
   }

@@ -161,9 +161,9 @@ export async function abrirCompleto(o, ladoSombra) {
 
 /**
  * Sombra da cidade desenhada uma vez, sombra pequena do que se move, e a imagem num passe so, que nao sai da memoria
- * propria da placa do celular. `amostras`, `comPrevia` e `chapado` existem para medir (medir.js).
+ * propria da placa do celular. Sem passe previo: num Mali Bifrost ele dobrava o tempo do quadro. `amostras`, `comPrevia` e `chapado` existem para medir (medir.js).
  */
-export async function abrirLeve(o, ladoCidade, ladoMovel, { amostras = 4, comPrevia = true, chapado = false } = {}) {
+export async function abrirLeve(o, ladoCidade, ladoMovel, { amostras = 4, comPrevia = false, chapado = false } = {}) {
   const { placa, nova } = o, SOMBRA = "depth16unorm";
   const f = oficina(o, amostras, o.formatoVista, { LEVE: 1, CHAPADO: chapado ? 1 : 0 });
   const [previa, opaco, vidro, ceu, disco, ...sombra] = await Promise.all([
