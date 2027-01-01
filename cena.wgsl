@@ -147,6 +147,7 @@ fn sombra(p: vec3f, n: vec3f) -> f32 {
 // ---- a cidade em volta, simplificada
 
 const ALTURA_MEDIA = 21.0;
+const ALTURA_DAS_CASAS = 13.0;
 
 // Quanto do ceu se ve entre as duas fileiras de predios de uma rua: (para cima, para a parede).
 fn fresta(fora: f32, meia: f32, h: f32) -> vec2f {
@@ -156,15 +157,20 @@ fn fresta(fora: f32, meia: f32, h: f32) -> vec2f {
   return vec2f(0.5 * (a / sqrt(a * a + h * h) + b / sqrt(b * b + h * h)), 0.5 * (1.0 - h / sqrt(h * h + l * l)) + 0.06);
 }
 
+// O bairro residencial repete a planta do centro mais a leste, com a coluna de quadras entre os dois em comum.
+fn no_quarteirao(x: f32) -> f32 { return select(x, x - 2.0 * u.cidade.x - 2.0 * u.cidade.z - u.cidade.w, x > u.cidade.x + u.cidade.z + u.cidade.w * 0.5); }
+
 // Quanto do ceu se ve de uma parede e do chao, neste lugar: (parede, chao).
 fn aberturas(p: vec3f) -> vec2f {
-  let h = max(ALTURA_MEDIA - p.y, 0.0);
+  // no bairro as casas sao mais baixas que os predios
+  let media = select(ALTURA_MEDIA, ALTURA_DAS_CASAS, p.x > u.cidade.x + u.cidade.z + u.cidade.w);
+  let h = max(media - p.y, 0.0);
   let meia = u.cidade.z * 0.5;
-  let fx = abs(p.x) - u.cidade.x - meia;
+  let fx = abs(no_quarteirao(p.x)) - u.cidade.x - meia;
   let fz = abs(p.z) - u.cidade.y - meia;
   let x = fresta(fx, meia, h) * step(abs(fx), meia + 0.8);
   let z = fresta(fz, meia, h) * step(abs(fz), meia + 0.8);
-  let v = max(1.0 - (1.0 - x) * (1.0 - z), vec2f(0.25 * (1.0 - h / ALTURA_MEDIA) + 0.10));
+  let v = max(1.0 - (1.0 - x) * (1.0 - z), vec2f(0.25 * (1.0 - h / media) + 0.10));
   return v.yx;
 }
 
@@ -180,8 +186,10 @@ fn cidade_leve(p: vec3f, r: vec3f) -> vec3f {
 }
 
 // O que um raio encontra: os predios das nove quadras, como caixas com janelas, a rua ou o ceu.
-fn cidade(p: vec3f, r: vec3f) -> vec3f {
-  if (LEVE) { return cidade_leve(p, r); }
+fn cidade(aqui: vec3f, r: vec3f) -> vec3f {
+  if (LEVE) { return cidade_leve(aqui, r); }
+  let p = vec3f(no_quarteirao(aqui.x), aqui.yz);
+  let bairro = p.x != aqui.x;
   let inv = 1.0 / (r + vec3f(0.00001));
   var melhor = 400.0;
   var cor = ceu(r);
@@ -206,7 +214,7 @@ fn cidade(p: vec3f, r: vec3f) -> vec3f {
       let ao_longo = select(q.x, q.z, em_x);
       let lote = floor(ao_longo / 9.5) + f32(i * 17 + j * 5) + select(40.0, 0.0, em_x);
       let sorte = sorteio(vec2f(lote, 3.0));
-      let topo = 17.0 + 10.0 * sorte;
+      let topo = select(17.0 + 10.0 * sorte, 12.0 + 4.0 * step(0.68, sorte), bairro && i >= 0);
       if (q.y > topo) { continue; }
       let normal = select(vec3f(0.0, 0.0, -sign(r.z)), vec3f(-sign(r.x), 0.0, 0.0), em_x);
       let nl = dot(normal, u.sol_direcao.xyz);
@@ -234,14 +242,14 @@ struct Superficie {
   verniz: f32,
 }
 
-var<private> LADOS: array<f32, 7> = array<f32, 7>(3.12, 3.0, 2.1, 2.4, 4.0, 1.5, 1.0);
+var<private> LADOS: array<f32, 10> = array<f32, 10>(3.12, 3.0, 2.1, 2.4, 4.0, 1.5, 1.0, 1.0, 1.6, 2.6);
 var<private> CAIXILHOS: array<vec3f, 8> = array<vec3f, 8>(
   vec3f(0.030, 0.075, 0.055), vec3f(0.022, 0.022, 0.024), vec3f(0.120, 0.028, 0.024), vec3f(0.024, 0.042, 0.075),
   vec3f(0.095, 0.062, 0.040), vec3f(0.460, 0.430, 0.360), vec3f(0.130, 0.160, 0.170), vec3f(0.050, 0.050, 0.046));
 
 // O comodo atras do vidro, por paralaxe: paredes, teto e, as vezes, cortina ou persiana. Muda em cada janela.
 fn vidraca(s: Saida, n: vec3f, v: vec3f, q: ptr<function, Superficie>) {
-  let loja = s.origem.y < 1.0;
+  let loja = s.origem.y < 1.0 && s.tom.w < 64.0;
   let x = s.uv.x;
   let y = 1.0 - s.uv.y;
   let lado = select(0.0, 1.0, x > 0.0);

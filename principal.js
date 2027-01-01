@@ -173,12 +173,12 @@ function enviar(placa, dados, uso) {
   return b;
 }
 
-/** Texturas que se repetem, pintadas pela propria placa ao abrir. */
+/** Texturas que se repetem, pintadas pela propria placa ao abrir. No celular tem metade do lado: um quarto da memoria. */
 function pintarTexturas(placa, codigo) {
-  const LADO = 1024, CAMADAS = 8, NIVEIS = 11, U = GPUTextureUsage;
+  const LADO = TEM_DEDOS ? 512 : 1024, CAMADAS = 10, NIVEIS = Math.log2(LADO) + 1, U = GPUTextureUsage;
   const modulo = placa.createShaderModule({ code: codigo });
-  const tubo = entryPoint => placa.createComputePipeline({ layout: "auto", compute: { module: modulo, entryPoint } });
-  const pintar = tubo("pintar"), reduzir = tubo("reduzir");
+  const tubo = (entryPoint, constants) => placa.createComputePipeline({ layout: "auto", compute: { module: modulo, entryPoint, constants } });
+  const pintar = tubo("pintar", { LADO }), reduzir = tubo("reduzir");
   const nova = () => placa.createTexture({ size: [LADO, LADO, CAMADAS], format: "rgba8unorm", mipLevelCount: NIVEIS, usage: U.STORAGE_BINDING | U.TEXTURE_BINDING });
   const texturas = [nova(), nova()];
   const nivel = (textura, k) => textura.createView({ dimension: "2d-array", baseMipLevel: k, mipLevelCount: 1 });

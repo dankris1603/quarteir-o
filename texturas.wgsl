@@ -4,8 +4,8 @@
 @group(0) @binding(0) var relevo: texture_storage_2d_array<rgba8unorm, write>;
 @group(0) @binding(1) var cor: texture_storage_2d_array<rgba8unorm, write>;
 
-const LADO = 1024.0;
-var<private> LADOS: array<f32, 8> = array<f32, 8>(3.12, 3.0, 2.1, 2.4, 4.0, 1.5, 1.0, 1.0);
+override LADO = 1024.0;
+var<private> LADOS: array<f32, 10> = array<f32, 10>(3.12, 3.0, 2.1, 2.4, 4.0, 1.5, 1.0, 1.0, 1.6, 2.6);
 
 struct Ponto { alto: f32, cavidade: f32, rugosidade: f32, cor: vec3f }
 
@@ -124,6 +124,25 @@ fn manchas(p: vec2f) -> Ponto {
   return Ponto(0.0, 1.0, 0.5, vec3f(nuvem(p, vec2f(6.0), 91.0), nuvem(p, vec2f(9.0), 95.0), nuvem(p, vec2f(24.0), 99.0)));
 }
 
+// Grama aparada: tufos finos, com falhas mais secas.
+fn grama(p: vec2f) -> Ponto {
+  let fio = ruido(p, vec2f(150.0, 60.0), 101.0) * 0.5 + ruido(p, vec2f(64.0, 170.0), 103.0) * 0.5;
+  let tufo = nuvem(p, vec2f(14.0), 105.0);
+  let seco = smoothstep(0.55, 0.75, nuvem(p, vec2f(5.0), 109.0));
+  return Ponto(fio * 0.012 + tufo * 0.008, 0.55 + 0.45 * fio, 0.95, (0.45 + 0.85 * fio) * (0.75 + 0.5 * tufo) * mix(vec3f(1.0), vec3f(1.45, 1.10, 0.80), seco));
+}
+
+// Asfalto: pedrisco, remendos e rachaduras seladas com piche.
+fn asfalto(p: vec2f) -> Ponto {
+  let grao = ruido(p, vec2f(300.0), 111.0);
+  let mancha = nuvem(p, vec2f(4.0), 113.0);
+  let torto = vec2f(nuvem(p, vec2f(7.0), 117.0), nuvem(p, vec2f(7.0), 121.0));
+  let veio = abs(nuvem(p + torto * 0.06, vec2f(3.0), 125.0) - 0.5);
+  let racha = smoothstep(0.006, 0.002, veio) * smoothstep(0.50, 0.58, mancha);
+  let claro = (0.70 + 0.55 * grao) * (0.78 + 0.44 * mancha);
+  return Ponto(grao * 0.0022 - racha * 0.002, 1.0, mix(0.90, 0.55, racha), vec3f(claro) * mix(1.0, 0.35, racha));
+}
+
 fn ponto(camada: u32, p: vec2f) -> Ponto {
   switch camada {
     case 0u: { return pedras(p); }
@@ -133,7 +152,9 @@ fn ponto(camada: u32, p: vec2f) -> Ponto {
     case 4u: { return cobertura(p); }
     case 5u: { return granito(p); }
     case 6u: { return fibras(p); }
-    default: { return manchas(p); }
+    case 7u: { return manchas(p); }
+    case 8u: { return grama(p); }
+    default: { return asfalto(p); }
   }
 }
 
