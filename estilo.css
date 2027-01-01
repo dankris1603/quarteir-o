@@ -1,0 +1,73 @@
+/* A placa do titulo segue os letreiros das lojas: tabua verde pintada, letras creme. */
+:root { --verde: #1d4435; --creme: #f1e8d3; --noite: #15171b; --ferrugem: #a8442c; --sombra: #15171bd9;
+  font: 1rem/1.5 "Gill Sans", "Gill Sans MT", "Trebuchet MS", sans-serif; color: var(--creme); }
+html, body { margin: 0; height: 100%; background: var(--noite); overflow: hidden; }
+[hidden] { display: none !important; }
+canvas { display: block; width: 100vw; height: 100vh; }
+
+#menu { position: fixed; inset: 0 auto 0 0; width: min(27rem, 100vw); box-sizing: border-box; padding: clamp(.9rem, 3vh, 2.5rem) 1.75rem; overflow-y: auto;
+  background: var(--sombra); display: flex; flex-direction: column; gap: clamp(.7rem, 2vh, 1.4rem); scrollbar-color: #f1e8d366 transparent; }
+#menu > * { flex: none; }
+h1 { margin: 0; padding: .55rem 1rem .6rem; background: var(--verde); font-size: clamp(2rem, 9vw, 2.75rem); font-weight: 600; line-height: 1.1; text-align: center;
+  box-shadow: inset 0 0 0 3px var(--verde), inset 0 0 0 4px #f1e8d38c, 0 3px 0 #0f2a20; }
+#lema { margin: 0; text-wrap: pretty; }
+h2 { margin: 0 0 .25rem; font-size: 1.125rem; font-weight: 600; }
+nav { display: flex; flex-wrap: wrap; gap: .6rem; }
+button, select { font: inherit; color: var(--creme); background: #f1e8d31f; border: 1px solid #f1e8d366; border-radius: 3px; padding: .45rem .9rem; }
+button { flex: 1; cursor: pointer; white-space: nowrap; }
+button:hover:enabled { background: #f1e8d33d; }
+button:active:enabled { transform: translateY(1px); }
+button.forte { flex: 1 0 100%; padding: .65rem; background: var(--ferrugem); border-color: var(--ferrugem); font-size: 1.25rem; font-weight: 600; }
+button.forte:hover:enabled { background: #bd5238; }
+button:disabled { cursor: progress; background: #f1e8d31f; border-color: transparent; }
+:focus-visible { outline: 3px solid #f3c55b; outline-offset: 2px; }
+dl { margin: 0; }
+dl div { display: grid; grid-template-columns: 11.5rem 1fr; gap: .75rem; padding: .08rem 0; font-size: .95rem; }
+dd { margin: 0; }
+kbd { display: inline-block; min-width: .9em; padding: 0 .4em; text-align: center; font: inherit; font-size: .9em; background: var(--creme); color: var(--noite); border-radius: 3px; box-shadow: 0 2px 0 #a99f88; }
+label { display: grid; grid-template-columns: 6rem 1fr 3rem; align-items: center; gap: .75rem; padding: .15rem 0; }
+label select { grid-column: 2 / -1; padding-block: .25rem; }
+#cheia, #medir { width: 100%; margin-top: .5rem; padding-block: .3rem; }
+output { font-variant-numeric: tabular-nums; text-align: right; }
+input[type=range] { width: 100%; margin: 0; accent-color: #f3c55b; }
+option { color: #15171b; background: #fff; }
+
+#dica, #legenda, #painel { position: fixed; margin: 0; padding: .45rem .85rem; background: var(--sombra); border-radius: 3px; pointer-events: none; }
+#dica { left: 50%; top: 9vh; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 4rem); text-align: center; text-wrap: balance; font-size: 1.125rem; }
+#legenda { right: 1rem; bottom: 1rem; font-size: 1.375rem; font-variant-numeric: tabular-nums; }
+#painel { left: 1rem; top: 1rem; font: .875rem/1.5 ui-monospace, Consolas, monospace; white-space: pre; }
+#painel:has(~ #menu:not([hidden])) { display: none; }
+#aviso { position: fixed; inset: 0; margin: auto; width: min(36rem, 86vw); height: fit-content; box-sizing: border-box; padding: 1.25rem 1.5rem; background: #2a1f1b; white-space: pre-wrap; border: 1px solid var(--ferrugem); }
+
+@media (max-width: 26rem) { dl div { grid-template-columns: 11rem 1fr; } #menu { padding-inline: 1rem; } }
+
+/* Celular: os controles so existem com a classe `dedos`, e somem enquanto o menu esta aberto. */
+.com-dedos, .dedos .com-teclas { display: none; }
+.dedos .com-dedos { display: block; }
+.dedos, .dedos canvas, #toque * { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.dedos #menu { touch-action: pan-y; }
+#toque:has(~ #menu:not([hidden])) { display: none; }
+#toque > * { position: fixed; box-sizing: border-box; }
+#toque button { background: #15171b99; min-height: 2.75rem; }
+#toque button:active { background: #f1e8d366; }
+#direcional { left: calc(1.25rem + env(safe-area-inset-left)); bottom: 1.25rem; width: 8.5rem; height: 8.5rem; border-radius: 50%; background: #15171b66; border: 1px solid #f1e8d366; }
+#direcional div { position: absolute; inset: 30%; border-radius: 50%; background: #f1e8d399; pointer-events: none; }
+#t-forca { right: calc(1.25rem + env(safe-area-inset-right)); bottom: 1.25rem; width: 8rem; height: 4rem; }
+#t-porta { right: calc(1.25rem + env(safe-area-inset-right)); bottom: 6rem; width: 8rem; height: 3.5rem; }
+#toque #t-porta { background: var(--ferrugem); }
+#t-pausa { right: calc(1.25rem + env(safe-area-inset-right)); top: .75rem; }
+#t-fps { right: calc(7rem + env(safe-area-inset-right)); top: .75rem; }
+#t-rua { right: calc(11.5rem + env(safe-area-inset-right)); top: .75rem; }
+#toque:not([data-lugar="1"], [data-lugar="2"]) #t-porta, #toque:not([data-lugar="2"]) #t-rua { display: none; }
+#toque:not([data-lugar="2"]) :is(#t-acelera, #t-freia) { display: none; }
+/* ao volante: a esquerda so gira; a direita, o acelerador grande, o freio ao lado e o resto em cima */
+[data-lugar="2"] #direcional { width: 12rem; height: 6.5rem; border-radius: 3.25rem; }
+[data-lugar="2"] #direcional div { inset: 1.5rem 4.25rem; }
+#toque #t-acelera { right: calc(1rem + env(safe-area-inset-right)); bottom: 1rem; width: 7rem; height: 8rem; background: #1d4435cc; }
+#t-freia { right: calc(8.75rem + env(safe-area-inset-right)); bottom: 1rem; width: 6.5rem; height: 6rem; }
+[data-lugar="2"] #t-forca { right: calc(8.75rem + env(safe-area-inset-right)); bottom: 7.75rem; width: 6.5rem; height: 3.25rem; font-size: .875rem; padding: 0; }
+[data-lugar="2"] #t-porta { right: calc(1rem + env(safe-area-inset-right)); bottom: 9.75rem; width: 7rem; height: 3rem; }
+.dedos #legenda { right: 50%; transform: translateX(50%); }
+.dedos #dica { top: 4.25rem; }
+@media (orientation: landscape) { .dedos #dica { top: auto; bottom: 4.5rem; max-width: calc(100vw - 32rem); font-size: 1rem; } }
+.dedos #painel { font-size: .75rem; }

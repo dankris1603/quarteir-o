@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quarteirão</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="tela"></canvas>
+<pre id="painel" hidden></pre>
+<p id="dica" role="status" hidden></p>
+<p id="legenda" hidden></p>
+<main id="menu">
+  <h1 id="placa">Quarteirão</h1>
+  <p id="lema">Fim de tarde numa rua de paralelepípedo. O cupê vermelho está ao seu lado, com a chave.</p>
+  <nav>
+    <button id="jogar" class="forte" disabled>Carregando…</button>
+    <button id="inicio" hidden>Voltar ao início</button>
+  </nav>
+  <p id="guardado" role="status" hidden></p>
+  <section aria-labelledby="t-controles">
+    <h2 id="t-controles">Controles</h2>
+    <dl class="com-dedos">
+      <div><dt>Polegar esquerdo</dt><dd>andar; no carro, volante</dd></div>
+      <div><dt>Polegar direito</dt><dd>no carro, pedais</dd></div>
+      <div><dt>Arrastar no cenário</dt><dd>olhar em volta</dd></div>
+      <div><dt>Entrar</dt><dd>aparece junto da porta de qualquer carro parado</dd></div>
+      <div><dt>FPS</dt><dd>painel de desempenho</dd></div>
+    </dl>
+    <dl class="com-teclas">
+      <div><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou setas</dt><dd>andar e dirigir</dd></div>
+      <div><dt>Mouse</dt><dd>olhar em volta</dd></div>
+      <div><dt><kbd>Shift</kbd></dt><dd>correr</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd>entrar em qualquer carro parado e sair</dd></div>
+      <div><dt><kbd>Espaço</kbd></dt><dd>freio de mão</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd>pôr o carro na rua</dd></div>
+      <div><dt><kbd>Esc</kbd> ou <kbd>P</kbd></dt><dd>pausar</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd>ligar e desligar o som</dd></div>
+      <div><dt><kbd>V</kbd></dt><dd>câmera livre</dd></div>
+      <div><dt><kbd>F3</kbd></dt><dd>painel de desempenho</dd></div>
+    </dl>
+  </section>
+  <section aria-labelledby="t-ajustes">
+    <h2 id="t-ajustes">Ajustes</h2>
+    <label>Volume <input id="volume" type="range" min="0" max="100" step="5"><output for="volume"></output></label>
+    <label>Câmera <input id="mouse" type="range" min="25" max="300" step="5"><output for="mouse"></output></label>
+    <label>Resolução <select id="resolucao"><option value="100">inteira</option><option value="75">três quartos</option><option value="50">metade</option></select></label>
+    <label>Visual <select id="visual"><option value="0">completo</option><option value="1">leve, para celular</option></select></label>
+    <button id="cheia">Tela cheia</button>
+    <button id="medir">Medir desempenho</button>
+  </section>
+</main>
+<div id="aviso" role="alert" hidden></div>
+<script type="module" src="principal.js"></script>
+</body>
+</html>
